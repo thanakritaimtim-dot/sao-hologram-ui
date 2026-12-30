@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAO Hologram AR UX/UI &amp; Sound Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen Voice-Activated LINK START Boot Overlay -->
+  <div class="linkstart-overlay" id="linkStartOverlay">
+    <div class="linkstart-standby" id="linkStartStandby">
+      <img src="assets/ui/Login_Tech_Circle.svg" alt="" class="boot-tech-circle" aria-hidden="true" />
+      <div class="boot-badge">NERVEGEAR // AR GLASSES INTERFACE</div>
+      <h1 class="boot-heading">SAY &ldquo;LINK START!&rdquo;</h1>
+      <p class="boot-sub">กดเปิดไมค์แล้วพูดคำว่า <strong>&ldquo;LINK START&rdquo;</strong> เพื่อเข้าสู่ระบบ</p>
+
+      <button class="boot-mic-btn" id="btnStartVoice">
+        <span class="mic-pulse-ring"></span>
+        <span class="mic-icon">🎙</span>
+        <span class="mic-label" id="micBtnLabel">ACTIVATE VOICE LINK</span>
+      </button>
+
+      <div class="voice-transcript" id="voiceTranscript">STATUS: STANDBY</div>
+
+      <div class="boot-fallback-row">
+        <button class="boot-skip-link" id="btnManualLinkStart">▶ Play Video Manually</button>
+        <span class="boot-sep">•</span>
+        <button class="boot-skip-link" id="btnSkipBoot">Skip to AR HUD ▸</button>
+      </div>
+    </div>
+
+    <!-- Fullscreen Anime Link Start Video -->
+    <video id="linkStartVideo" class="linkstart-video hidden" playsinline preload="auto">
+      <source src="assets/video/link-start.mp4" type="video/mp4" />
+    </video>
+    <button class="video-skip-btn hidden" id="btnSkipVideo">SKIP ▸</button>
+    <div class="linkstart-white-flash" id="linkStartFlash"></div>
+  </div>
+
+  <!-- AR Glasses Camera / Hologram Backdrop -->
+  <div class="ar-viewport" id="arViewport">
+    <video id="webcamVideo" class="webcam-feed hidden" autoplay playsinline muted></video>
+    <canvas id="handCanvas" class="hand-canvas"></canvas>
+
+    <!-- Subtle AR Glass Optics Vignette & Scanlines -->
+    <div class="ar-grid-bg"></div>
+    <div class="ar-vignette"></div>
+    <div class="ar-lens-glare"></div>
+
+    <!-- Custom Holographic Pointer (follows Mouse or MediaPipe Index Finger) -->
+    <div class="holo-cursor" id="holoCursor">
+      <svg class="cursor-dwell-svg" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="dwell-track" cx="24" cy="24" r="20" />
+        <circle class="dwell-progress" id="dwellProgressCircle" cx="24" cy="24" r="20" />
+      </svg>
+      <div class="cursor-ring"></div>
+      <div class="cursor-dot"></div>
+      <div class="cursor-pinch-ring" id="pinchRing"></div>
+    </div>
+
+    <!-- Top-Left: Iconic SAO Player Status HUD -->
+    <header class="sao-hud-top-left" id="playerHud">
+      <div class="hud-name-row">
+        <span class="hud-indicator"></span>
+        <span class="hud-player-name" id="playerName">KIRITO</span>
+        <span class="hud-level">LV. 96</span>
+      </div>
+      <div class="hp-bar-outer">
+        <div class="hp-bar-frame">
+          <div class="hp-bar-fill" id="hpBarFill" style="width: 84%;"></div>
+          <div class="hp-bar-shimmer"></div>
+        </div>
+        <div class="hp-text-row">
+          <span class="hp-label">HP</span>
+          <span class="hp-values" id="hpValues">15540 / 18500</span>
+          <span class="hp-status-badge" id="hpStatus">GREEN</span>
+        </div>
+      </div>
+      <div class="hud-quick-hp">
+        <button class="mini-pill" id="btnDamage" title="Simulate Damage">-25% HP</button>
+        <button class="mini-pill" id="btnHeal" title="Use Healing Crystal">+HEAL</button>
+      </div>
+    </header>
+
+    <!-- Top-Right: AR Glasses Telemetry & Controls -->
+    <aside class="ar-telemetry">
+      <div class="telemetry-row">
+        <span class="tel-dot active" id="audioLed"></span>
+        <span class="tel-label">AUDIO ENGINE</span>
+        <button class="tel-btn active" id="btnMute">ON</button>
+      </div>
+      <div class="telemetry-row">
+        <span class="tel-dot" id="handLed"></span>
+        <span class="tel-label">MEDIAPIPE HAND</span>
+        <button class="tel-btn" id="btnHandTrack">START CAM</button>
+      </div>
+      <div class="telemetry-row">
+        <span class="tel-dot active" id="dwellLed"></span>
+        <span class="tel-label">DWELL CLICK (0.5s)</span>
+        <button class="tel-btn active" id="btnDwellToggle">ON</button>
+      </div>
+      <div class="telemetry-row">
+        <span class="tel-label">BOOT SEQUENCE</span>
+        <button class="tel-btn" id="btnReplayLinkStart">LINK START</button>
+      </div>
+      <div class="telemetry-row">
+        <span class="tel-label">SYSTEM TIME</span>
+        <span class="tel-clock" id="hudClock">16:52:00</span>
+      </div>
+      <div class="telemetry-hint">
+        <span>👆 Point Index Finger &amp; Pull Down (or Drag Down / <kbd>Space</kbd>)</span>
+      </div>
+    </aside>
+
+    <!-- Swipe Gesture Trail Indicator (Anime Index-Finger Pull Down) -->
+    <div class="swipe-hint-overlay" id="swipeHint">
+      <img src="assets/ui/Login_Tech_Circle.svg" alt="" class="tech-circle-bg" aria-hidden="true" />
+      <div class="anime-swipe-guide">
+        <div class="swipe-rail">
+          <div class="swipe-finger-dot"></div>
+        </div>
+        <div class="swipe-chevrons">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="swipe-title">SWIPE DOWN WITH INDEX FINGER</p>
+      <p class="swipe-sub">ใช้นิ้วชี้ (หรือคลิกลากลง) เพื่อเปิดเมนู SAO</p>
+    </div>
+
+    <!-- Main 3D Floating SAO Hologram Stage -->
+    <main class="holo-stage" id="holoStage">
+      <!-- SAO Floating Menu Container -->
+      <div class="sao-menu-wrapper" id="saoMenuWrapper" aria-hidden="true">
+        <!-- Vertical Orb Menu Bar (Authentic SAO Ringed SVG Icons) -->
+        <nav class="sao-orb-column" id="orbColumn" aria-label="SAO Main Menu">
+          <button class="sao-orb" data-panel="profile" title="Player Profile">
+            <img src="assets/icons/Ringed_Man.svg" alt="Profile" class="orb-svg off" />
+            <img src="assets/icons/Ringed_Man_on.svg" alt="" class="orb-svg on" />
+            <span class="orb-tooltip">PROFILE</span>
+          </button>
+          <button class="sao-orb" data-panel="inventory" title="Equipment &amp; Items">
+            <img src="assets/icons/Ringed_Men.svg" alt="Items" class="orb-svg off" />
+            <img src="assets/icons/Ringed_Men_on.svg" alt="" class="orb-svg on" />
+            <span class="orb-tooltip">ITEMS</span>
+          </button>
+          <button class="sao-orb" data-panel="map" title="AR Spatial Radar">
+            <img src="assets/icons/Ringed_Location.svg" alt="Radar" class="orb-svg off" />
+            <img src="assets/icons/Ringed_Location_on.svg" alt="" class="orb-svg on" />
+            <span class="orb-tooltip">RADAR</span>
+          </button>
+          <button class="sao-orb" data-panel="sounds" title="SAO Sound Synthesizer">
+            <img src="assets/icons/Ringed_Message.svg" alt="SFX Lab" class="orb-svg off" />
+            <img src="assets/icons/Ringed_Message_on.svg" alt="" class="orb-svg on" />
+            <span class="orb-tooltip">SFX LAB</span>
+          </button>
+          <button class="sao-orb" data-panel="system" title="AR Glasses Settings">
+            <img src="assets/icons/Ringed_Config.svg" alt="System" class="orb-svg off" />
+            <img src="assets/icons/Ringed_Config_on.svg" alt="" class="orb-svg on" />
+            <span class="orb-tooltip">SYSTEM</span>
+          </button>
+        </nav>
+
+        <!-- Sub-Menu Slide-Out Panel -->
+        <section class="sao-subpanel" id="saoSubpanel">
+          <div class="subpanel-pointer" id="subpanelPointer"></div>
+          <div class="subpanel-header">
+            <span class="subpanel-title" id="subpanelTitle">PLAYER PROFILE</span>
+            <button class="subpanel-close" id="btnCloseMenu" title="Close Menu">✕</button>
+          </div>
+
+          <!-- Dynamic Panel Body -->
+          <div class="subpanel-body" id="subpanelBody">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- SAO Classic Confirmation Dialog Modal (Authentic Yes / No SVGs) -->
+    <div class="sao-modal-backdrop hidden" id="saoModalBackdrop">
+      <div class="sao-dialog" id="saoDialog">
+        <div class="dialog-header">
+          <span class="dialog-title" id="dialogTitle">SYSTEM MESSAGE</span>
+        </div>
+        <div class="dialog-body" id="dialogMessage">
+          Materialize selected holographic item?
+        </div>
+        <div class="dialog-actions">
+          <button class="sao-choice-btn confirm" id="btnDialogYes" title="Confirm">
+            <img src="assets/icons/Yes.svg" alt="Yes" class="choice-svg off" />
+            <img src="assets/icons/Yes_on.svg" alt="" class="choice-svg on" />
+          </button>
+          <button class="sao-choice-btn cancel" id="btnDialogNo" title="Cancel">
+            <img src="assets/icons/No.svg" alt="No" class="choice-svg off" />
+            <img src="assets/icons/No_on.svg" alt="" class="choice-svg on" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating SAO Notification Toast -->
+    <div class="sao-toast-container" id="toastContainer"></div>
+
+    <!-- Bottom Status Bar for Hand Tracking Feedback -->
+    <footer class="ar-footer">
+      <div class="gesture-badge" id="gestureBadge">
+        <span class="gesture-icon">🖐</span>
+        <span id="gestureStatus">INPUT: MOUSE / TOUCH (3D PARALLAX ACTIVE)</span>
+      </div>
+      <div class="quick-sfx-bar">
+        <span class="bar-label">QUICK SFX:</span>
+        <button class="sfx-chip" data-sfx="menuOpen">Open</button>
+        <button class="sfx-chip" data-sfx="confirm">Select</button>
+        <button class="sfx-chip" data-sfx="cancel">Cancel</button>
+        <button class="sfx-chip" data-sfx="equip">Equip</button>
+        <button class="sfx-chip" data-sfx="alert">Alert</button>
+        <button class="sfx-chip" data-sfx="linkStart">Link Start</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="sao-audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1708 @@
+/* ==========================================================================
+   SAO HOLOGRAM AR UX/UI STYLESHEET
+   Inspired by Sword Art Online (Aincrad / Ordinal Scale Augma AR)
+   ========================================================================== */
+
+/* ==========================================================================
+   AUTHENTIC SAO FONTS (from SAO-UI/sao-assets)
+   ========================================================================== */
+@font-face {
+  font-family: 'SAOUI';
+  src: url('assets/fonts/SAOUITT-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SAOUI';
+  src: url('assets/fonts/SAOUITT-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SAOWelcome';
+  src: url('assets/fonts/SAOWelcomeTT-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SAOWelcome';
+  src: url('assets/fonts/SAOWelcomeTT-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --sao-white: rgba(242, 247, 252, 0.92);
+  --sao-panel-bg: rgba(235, 244, 252, 0.78);
+  --sao-panel-dark: rgba(14, 24, 38, 0.72);
+  --sao-amber: #f5a623;
+  --sao-amber-glow: rgba(245, 166, 35, 0.65);
+  --sao-cyan: #00d9ff;
+  --sao-cyan-glow: rgba(0, 217, 255, 0.45);
+  --sao-green: #5ce65c;
+  --sao-yellow: #f2d03b;
+  --sao-red: #ff4757;
+  --sao-text-dark: #25303b;
+  --sao-text-light: #e8f4fc;
+  --sao-border: rgba(255, 255, 255, 0.65);
+  --font-display: 'SAOWelcome', 'SAOUI', sans-serif;
+  --font-ui: 'SAOUI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060b14;
+  font-family: var(--font-ui);
+  color: var(--sao-text-light);
+  cursor: none;
+}
+
+/* ==========================================================================
+   VOICE-ACTIVATED LINK START BOOT OVERLAY
+   ========================================================================== */
+.linkstart-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(circle at center, #0a192c 0%, #03070e 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: opacity 0.65s ease;
+}
+
+.linkstart-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  display: none;
+}
+
+.linkstart-standby {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 28px;
+  z-index: 2;
+}
+
+.linkstart-standby.hidden {
+  display: none;
+}
+
+.boot-tech-circle {
+  position: absolute;
+  width: 460px;
+  height: 460px;
+  opacity: 0.24;
+  filter: drop-shadow(0 0 24px var(--sao-cyan-glow));
+  animation: techCircleSpin 24s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.boot-badge {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: var(--sao-cyan);
+  padding: 4px 14px;
+  border: 1px solid rgba(0, 217, 255, 0.45);
+  background: rgba(0, 217, 255, 0.08);
+}
+
+.boot-heading {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: #fff;
+  text-shadow: 0 0 24px var(--sao-cyan-glow), 0 0 6px #fff;
+}
+
+.boot-sub {
+  font-size: 17px;
+  color: rgba(232, 244, 252, 0.85);
+  letter-spacing: 0.8px;
+}
+
+.boot-sub strong {
+  color: var(--sao-amber);
+}
+
+.boot-mic-btn {
+  position: relative;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 34px;
+  border-radius: 999px;
+  background: rgba(0, 217, 255, 0.14);
+  border: 2px solid var(--sao-cyan);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  cursor: pointer;
+  box-shadow: 0 0 28px rgba(0, 217, 255, 0.35);
+  transition: all 0.2s ease;
+}
+
+.boot-mic-btn:hover {
+  background: rgba(0, 217, 255, 0.28);
+  transform: scale(1.04);
+}
+
+.boot-mic-btn.listening {
+  border-color: var(--sao-amber);
+  background: rgba(245, 166, 35, 0.2);
+  box-shadow: 0 0 34px var(--sao-amber-glow);
+}
+
+.boot-mic-btn.listening .mic-pulse-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 999px;
+  border: 2px solid var(--sao-amber);
+  animation: micPulse 1.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes micPulse {
+  0% { transform: scale(0.98); opacity: 0.9; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+
+.voice-transcript {
+  min-height: 24px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--sao-cyan);
+}
+
+.voice-transcript.confirmed {
+  color: var(--sao-amber);
+  font-size: 18px;
+  text-shadow: 0 0 18px var(--sao-amber-glow);
+}
+
+.boot-fallback-row {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.boot-skip-link {
+  background: transparent;
+  border: none;
+  color: rgba(232, 244, 252, 0.6);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.boot-skip-link:hover {
+  color: #fff;
+}
+
+.boot-sep {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.linkstart-video {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  background: #000;
+  z-index: 3;
+}
+
+.linkstart-video.hidden {
+  display: none;
+}
+
+.video-skip-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 32px;
+  z-index: 5;
+  padding: 8px 18px;
+  background: rgba(8, 16, 28, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.video-skip-btn.hidden {
+  display: none;
+}
+
+.linkstart-white-flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.45s ease;
+}
+
+.linkstart-white-flash.active {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   AR GLASSES VIEWPORT & OPTICS
+   ========================================================================== */
+.ar-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(16, 42, 68, 0.75) 0%, rgba(7, 13, 24, 0.96) 70%),
+    linear-gradient(135deg, #07111e 0%, #0d1b2a 50%, #050911 100%);
+  perspective: 1100px;
+}
+
+.webcam-feed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  opacity: 0.42;
+  filter: saturate(0.75) contrast(1.08);
+  z-index: 1;
+}
+
+.webcam-feed.hidden {
+  display: none;
+}
+
+.hand-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Subtle Holographic Perspective Grid */
+.ar-grid-bg {
+  position: absolute;
+  inset: -40%;
+  background-image:
+    linear-gradient(rgba(0, 217, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 217, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: rotateX(55deg) translateY(15%);
+  mask-image: radial-gradient(circle at center, black 15%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ar-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 130px rgba(0, 0, 0, 0.78);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ar-lens-glare {
+  position: absolute;
+  top: -15%;
+  left: -10%;
+  width: 55%;
+  height: 45%;
+  background: radial-gradient(ellipse at center, rgba(0, 217, 255, 0.07), transparent 70%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   HOLOGRAPHIC CURSOR (Mouse or Hand Index Finger)
+   ========================================================================== */
+.holo-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.06s ease-out;
+}
+
+.cursor-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--sao-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--sao-cyan-glow), inset 0 0 8px var(--sao-cyan-glow);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.cursor-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #fff, 0 0 12px var(--sao-cyan);
+}
+
+.holo-cursor.pinching .cursor-ring {
+  transform: scale(0.65);
+  border-color: var(--sao-amber);
+  box-shadow: 0 0 18px var(--sao-amber-glow);
+}
+
+/* 2-Second Dwell-to-Click Circular Progress Ring */
+.cursor-dwell-svg {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 48px;
+  height: 48px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.holo-cursor.dwelling .cursor-dwell-svg {
+  opacity: 1;
+}
+
+.dwell-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 3;
+}
+
+.dwell-progress {
+  fill: none;
+  stroke: var(--sao-amber);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 125.66;
+  stroke-dashoffset: 125.66;
+  filter: drop-shadow(0 0 6px var(--sao-amber-glow));
+}
+
+.holo-cursor.dwell-fired .cursor-ring {
+  border-color: #fff;
+  transform: scale(1.45);
+  box-shadow: 0 0 24px var(--sao-amber-glow), 0 0 12px #fff;
+}
+
+/* ==========================================================================
+   TOP-LEFT: ICONIC SAO HP BAR HUD
+   ========================================================================== */
+.sao-hud-top-left {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 20;
+  min-width: 310px;
+  padding: 12px 16px;
+  background: linear-gradient(120deg, rgba(18, 28, 42, 0.72), rgba(28, 42, 60, 0.45));
+  border-left: 4px solid var(--sao-white);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 0% 100%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.hud-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.hud-indicator {
+  width: 8px;
+  height: 8px;
+  background: var(--sao-green);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px var(--sao-green);
+}
+
+.hud-player-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.hud-level {
+  margin-left: auto;
+  margin-right: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+  letter-spacing: 1px;
+}
+
+.hp-bar-frame {
+  position: relative;
+  width: 92%;
+  height: 15px;
+  background: rgba(10, 16, 24, 0.8);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  transform: skewX(-24deg);
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+.hp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #32c94b 0%, #6df576 100%);
+  box-shadow: 0 0 14px rgba(92, 230, 92, 0.7);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+}
+
+.hp-bar-fill.yellow {
+  background: linear-gradient(90deg, #d4a619 0%, #ffe055 100%);
+  box-shadow: 0 0 14px rgba(242, 208, 59, 0.7);
+}
+
+.hp-bar-fill.red {
+  background: linear-gradient(90deg, #c92434 0%, #ff5263 100%);
+  box-shadow: 0 0 16px rgba(255, 71, 87, 0.85);
+  animation: hpPulse 0.9s infinite alternate;
+}
+
+@keyframes hpPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.35); }
+}
+
+.hp-text-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+}
+
+.hp-label {
+  color: var(--sao-cyan);
+  font-weight: 700;
+}
+
+.hp-values {
+  color: #fff;
+}
+
+.hp-status-badge {
+  margin-left: auto;
+  margin-right: 16px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(92, 230, 92, 0.2);
+  color: var(--sao-green);
+  border: 1px solid rgba(92, 230, 92, 0.5);
+}
+
+.hud-quick-hp {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mini-pill {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 2px 10px;
+  cursor: none;
+  transition: all 0.15s ease;
+}
+
+.mini-pill:hover {
+  background: var(--sao-amber);
+  border-color: var(--sao-amber);
+  color: #111;
+  box-shadow: 0 0 12px var(--sao-amber-glow);
+}
+
+/* ==========================================================================
+   TOP-RIGHT: AR TELEMETRY PANEL
+   ========================================================================== */
+.ar-telemetry {
+  position: fixed;
+  top: 22px;
+  right: 26px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(12, 22, 36, 0.65);
+  border: 1px solid rgba(0, 217, 255, 0.3);
+  border-right: 3px solid var(--sao-cyan);
+  backdrop-filter: blur(10px);
+  min-width: 245px;
+}
+
+.telemetry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.tel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5c6b7a;
+}
+
+.tel-dot.active {
+  background: var(--sao-cyan);
+  box-shadow: 0 0 8px var(--sao-cyan);
+}
+
+.tel-label {
+  color: rgba(232, 244, 252, 0.78);
+  font-weight: 600;
+}
+
+.tel-btn {
+  margin-left: auto;
+  background: rgba(0, 217, 255, 0.12);
+  border: 1px solid rgba(0, 217, 255, 0.5);
+  color: var(--sao-cyan);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  cursor: none;
+  transition: all 0.15s ease;
+}
+
+.tel-btn:hover,
+.tel-btn.active {
+  background: var(--sao-cyan);
+  color: #06101c;
+  box-shadow: 0 0 12px var(--sao-cyan-glow);
+}
+
+.tel-clock {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #fff;
+}
+
+.telemetry-hint {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+kbd {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 0 5px;
+  border-radius: 3px;
+  font-family: var(--font-ui);
+  color: #fff;
+}
+
+/* ==========================================================================
+   SWIPE DOWN PROMPT (WHEN MENU IS CLOSED)
+   ========================================================================== */
+.swipe-hint-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 10;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.swipe-hint-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.95);
+}
+
+.tech-circle-bg {
+  position: absolute;
+  width: 390px;
+  height: 390px;
+  opacity: 0.22;
+  filter: drop-shadow(0 0 18px var(--sao-cyan-glow));
+  animation: techCircleSpin 28s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes techCircleSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.swipe-chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.swipe-chevrons span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-right: 2.5px solid var(--sao-cyan);
+  border-bottom: 2.5px solid var(--sao-cyan);
+  transform: rotate(45deg);
+  animation: chevronDrop 1.6s infinite;
+  opacity: 0;
+}
+
+.swipe-chevrons span:nth-child(2) { animation-delay: 0.2s; }
+.swipe-chevrons span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes chevronDrop {
+  0% { opacity: 0; transform: rotate(45deg) translate(-6px, -6px); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(45deg) translate(6px, 6px); }
+}
+
+.swipe-hint-overlay p.swipe-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  color: rgba(242, 249, 255, 0.92);
+  text-shadow: 0 0 14px var(--sao-cyan-glow);
+}
+
+.swipe-hint-overlay p.swipe-sub {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: rgba(0, 217, 255, 0.8);
+  margin-top: -10px;
+}
+
+.anime-swipe-guide {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 110px;
+}
+
+.swipe-rail {
+  position: relative;
+  width: 4px;
+  height: 96px;
+  background: linear-gradient(180deg, rgba(0, 217, 255, 0.1), rgba(0, 217, 255, 0.85), rgba(245, 166, 35, 0.9));
+  border-radius: 99px;
+  box-shadow: 0 0 14px var(--sao-cyan-glow);
+}
+
+.swipe-finger-dot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--sao-cyan);
+  box-shadow: 0 0 16px var(--sao-cyan), 0 0 28px var(--sao-amber-glow);
+  animation: animeFingerPull 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes animeFingerPull {
+  0% { transform: translateY(0) scale(0.85); opacity: 0; }
+  15% { transform: translateY(4px) scale(1.05); opacity: 1; }
+  75% { transform: translateY(78px) scale(1); opacity: 1; background: #fff4d6; border-color: var(--sao-amber); }
+  100% { transform: translateY(92px) scale(0.6); opacity: 0; }
+}
+
+/* ==========================================================================
+   MAIN 3D HOLOGRAM STAGE & SAO MENU
+   ========================================================================== */
+.holo-stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transition: transform 0.12s ease-out;
+}
+
+.sao-menu-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-35px) scale(0.92);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sao-menu-wrapper.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+/* Vertical Circular Orb Column (Authentic SAO Ringed SVG Assets) */
+.sao-orb-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px;
+}
+
+/* Staggered Anime Drop-In Animation for SAO Orbs */
+.sao-orb {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  opacity: 0;
+  transform: translateY(-28px) scale(0.75);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(0, 217, 255, 0.22));
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    filter 0.2s ease;
+}
+
+.sao-menu-wrapper.open .sao-orb {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.sao-menu-wrapper.open .sao-orb:nth-child(1) { transition-delay: 0.02s; }
+.sao-menu-wrapper.open .sao-orb:nth-child(2) { transition-delay: 0.07s; }
+.sao-menu-wrapper.open .sao-orb:nth-child(3) { transition-delay: 0.12s; }
+.sao-menu-wrapper.open .sao-orb:nth-child(4) { transition-delay: 0.17s; }
+.sao-menu-wrapper.open .sao-orb:nth-child(5) { transition-delay: 0.22s; }
+
+.sao-menu-wrapper.open .sao-orb:hover {
+  transition-delay: 0s;
+  transform: scale(1.09);
+  filter: drop-shadow(0 0 18px var(--sao-amber-glow));
+}
+
+.sao-menu-wrapper.open .sao-orb.active {
+  transition-delay: 0s;
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 22px var(--sao-amber-glow));
+}
+
+.orb-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.orb-svg.on {
+  opacity: 0;
+}
+
+.sao-orb:hover .orb-svg.on,
+.sao-orb.active .orb-svg.on {
+  opacity: 1;
+}
+
+.sao-orb:hover .orb-svg.off,
+.sao-orb.active .orb-svg.off {
+  opacity: 0;
+}
+
+.orb-tooltip {
+  position: absolute;
+  right: 78px;
+  padding: 4px 12px;
+  background: rgba(14, 24, 38, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: all 0.16s ease;
+}
+
+.sao-orb:hover .orb-tooltip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ==========================================================================
+   SAO SLIDE-OUT SUBPANEL (Holographic Frosted Silver)
+   ========================================================================== */
+.sao-subpanel {
+  position: relative;
+  width: 440px;
+  min-height: 390px;
+  max-height: 72vh;
+  background: linear-gradient(155deg, rgba(244, 249, 255, 0.88) 0%, rgba(215, 230, 245, 0.78) 100%);
+  color: var(--sao-text-dark);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.45),
+    0 0 30px rgba(0, 217, 255, 0.2),
+    inset 0 0 24px rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  animation: panelSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes panelSlideIn {
+  from { opacity: 0; transform: translateX(-18px) scale(0.97); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* Triangular pointer connecting active Orb to Panel */
+.subpanel-pointer {
+  position: absolute;
+  left: -13px;
+  top: 28px;
+  width: 0;
+  height: 0;
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+  border-right: 13px solid rgba(244, 249, 255, 0.92);
+  filter: drop-shadow(-2px 0 4px rgba(0, 217, 255, 0.35));
+  transition: top 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.subpanel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: linear-gradient(90deg, rgba(35, 50, 68, 0.1), rgba(255, 255, 255, 0.2));
+  border-bottom: 1.5px solid rgba(40, 56, 75, 0.18);
+}
+
+.subpanel-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  color: #1f2b38;
+}
+
+.subpanel-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(35, 50, 68, 0.35);
+  background: rgba(255, 255, 255, 0.6);
+  color: #25303b;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: none;
+  transition: all 0.15s ease;
+}
+
+.subpanel-close:hover {
+  background: var(--sao-red);
+  border-color: var(--sao-red);
+  color: #fff;
+}
+
+.subpanel-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* ==========================================================================
+   SUBPANEL CONTENT COMPONENTS
+   ========================================================================== */
+.sao-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sao-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(35, 50, 68, 0.16);
+  border-left: 4px solid rgba(35, 50, 68, 0.35);
+  color: #1f2b38;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  cursor: none;
+  transition: all 0.15s ease;
+}
+
+.sao-list-item:hover {
+  background: linear-gradient(90deg, rgba(245, 166, 35, 0.92), rgba(255, 198, 92, 0.88));
+  border-left-color: #fff;
+  color: #fff;
+  transform: translateX(4px);
+  box-shadow: 0 4px 16px var(--sao-amber-glow);
+}
+
+.sao-list-item:hover .item-meta {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.item-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #54667a;
+  letter-spacing: 1px;
+}
+
+/* Profile Stat Bars */
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-header-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(35, 50, 68, 0.15);
+}
+
+.sao-list-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sao-mini-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.avatar-silhouette {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1b2838, #38506b);
+  border: 2px solid var(--sao-amber);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+  box-shadow: 0 0 14px var(--sao-amber-glow);
+}
+
+.avatar-silhouette img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 54px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stat-track {
+  height: 8px;
+  background: rgba(35, 50, 68, 0.18);
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0099cc, #00d9ff);
+}
+
+/* Radar Panel */
+.radar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.radar-circle {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 26, 44, 0.92), rgba(6, 14, 26, 0.96));
+  border: 2px solid var(--sao-cyan);
+  box-shadow: 0 0 24px rgba(0, 217, 255, 0.35), inset 0 0 24px rgba(0, 217, 255, 0.25);
+  overflow: hidden;
+}
+
+.radar-ring {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 217, 255, 0.35);
+}
+
+.radar-ring.inner {
+  inset: 42%;
+}
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, rgba(0, 217, 255, 0.42) 0deg, transparent 70deg);
+  animation: radarSpin 2.6s linear infinite;
+}
+
+@keyframes radarSpin {
+  to { transform: rotate(360deg); }
+}
+
+.radar-blip {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sao-green);
+  box-shadow: 0 0 10px var(--sao-green);
+}
+
+.radar-blip.amber {
+  background: var(--sao-amber);
+  box-shadow: 0 0 10px var(--sao-amber);
+}
+
+/* SFX Soundboard Grid */
+.sfx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.sfx-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 13px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(35, 50, 68, 0.2);
+  border-left: 3px solid var(--sao-cyan);
+  color: #1f2b38;
+  font-family: var(--font-ui);
+  cursor: none;
+  transition: all 0.14s ease;
+}
+
+.sfx-pad:hover {
+  background: var(--sao-amber);
+  border-left-color: #fff;
+  color: #fff;
+  box-shadow: 0 4px 16px var(--sao-amber-glow);
+}
+
+.sfx-pad:active {
+  transform: scale(0.97);
+}
+
+.sfx-pad strong {
+  font-size: 14px;
+  letter-spacing: 0.6px;
+}
+
+.sfx-pad span {
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+/* Audio Tuning Sliders */
+.tuning-box {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(35, 50, 68, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tuning-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tuning-row input[type="range"] {
+  width: 58%;
+  accent-color: var(--sao-amber);
+}
+
+/* ==========================================================================
+   SAO CLASSIC DIALOG MODAL (O / X)
+   ========================================================================== */
+.sao-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 18, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.sao-modal-backdrop.hidden {
+  display: none;
+}
+
+.sao-dialog {
+  width: 360px;
+  background: linear-gradient(160deg, rgba(246, 250, 255, 0.94), rgba(220, 232, 245, 0.88));
+  color: #1f2b38;
+  border: 2px solid #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 217, 255, 0.35);
+  animation: dialogPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dialogPop {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.dialog-header {
+  padding: 12px 16px;
+  text-align: center;
+  border-bottom: 1.5px solid rgba(35, 50, 68, 0.16);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.dialog-body {
+  padding: 24px 20px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  padding: 0 20px 20px;
+}
+
+.sao-choice-btn {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: none;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.choice-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.choice-svg.on {
+  opacity: 0;
+}
+
+.sao-choice-btn:hover {
+  transform: scale(1.1);
+}
+
+.sao-choice-btn.confirm:hover {
+  filter: drop-shadow(0 0 16px rgba(44, 142, 244, 0.75));
+}
+
+.sao-choice-btn.cancel:hover {
+  filter: drop-shadow(0 0 16px rgba(232, 69, 90, 0.75));
+}
+
+.sao-choice-btn:hover .choice-svg.on {
+  opacity: 1;
+}
+
+.sao-choice-btn:hover .choice-svg.off {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATIONS & BOTTOM BAR
+   ========================================================================== */
+.sao-toast-container {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.sao-toast {
+  padding: 10px 24px;
+  background: rgba(14, 24, 38, 0.88);
+  border: 1px solid var(--sao-cyan);
+  border-left: 4px solid var(--sao-amber);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 1.8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  animation: toastIn 0.22s ease-out;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ar-footer {
+  position: fixed;
+  bottom: 18px;
+  left: 26px;
+  right: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gesture-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(12, 22, 36, 0.72);
+  border: 1px solid rgba(0, 217, 255, 0.3);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--sao-cyan);
+}
+
+.quick-sfx-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(12, 22, 36, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-right: 4px;
+}
+
+.sfx-chip {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  cursor: none;
+  transition: all 0.14s ease;
+}
+
+.sfx-chip:hover {
+  background: var(--sao-amber);
+  border-color: var(--sao-amber);
+  color: #111;
+  box-shadow: 0 0 12px var(--sao-amber-glow);
+}
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE DESIGN (Touch + Portrait + Landscape)
+   ========================================================================== */
+html, body, .ar-viewport {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.subpanel-body {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hide custom mouse cursor on coarse touch screens (phones/tablets) unless MediaPipe hand tracking is active */
+@media (pointer: coarse) {
+  html, body, button, .sao-orb, .sao-list-item, .sfx-pad, .sfx-chip, .mini-pill, .tel-btn, .subpanel-close, .sao-choice-btn {
+    cursor: auto;
+  }
+  .holo-cursor:not(.hand-active) {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Boot Screen Mobile */
+  .boot-tech-circle {
+    width: 300px;
+    height: 300px;
+  }
+
+  .boot-badge {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .boot-heading {
+    font-size: 30px;
+    letter-spacing: 3px;
+  }
+
+  .boot-sub {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+
+  .boot-mic-btn {
+    padding: 14px 24px;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  /* Compact Top-Left HP HUD */
+  .sao-hud-top-left {
+    top: 10px;
+    left: 10px;
+    min-width: 0;
+    width: calc(52% - 14px);
+    padding: 8px 10px;
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
+  }
+
+  .hud-player-name {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .hud-level {
+    font-size: 11px;
+    margin-right: 4px;
+  }
+
+  .hp-bar-frame {
+    height: 11px;
+    width: 96%;
+  }
+
+  .hp-text-row {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .hp-status-badge {
+    display: none;
+  }
+
+  .hud-quick-hp {
+    margin-top: 6px;
+    gap: 4px;
+  }
+
+  .mini-pill {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  /* Compact Top-Right Telemetry */
+  .ar-telemetry {
+    top: 10px;
+    right: 10px;
+    min-width: 0;
+    width: calc(48% - 14px);
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  .telemetry-row {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .tel-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+  }
+
+  .tel-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tel-btn {
+    font-size: 10px;
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+
+  .tel-clock {
+    font-size: 11px;
+  }
+
+  .telemetry-hint {
+    display: none;
+  }
+
+  /* Swipe Hint Mobile */
+  .tech-circle-bg {
+    width: 270px;
+    height: 270px;
+  }
+
+  .swipe-hint-overlay p.swipe-title {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  .swipe-hint-overlay p.swipe-sub {
+    font-size: 13px;
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  /* SAO Menu Stacked Vertically for Phone Screens */
+  .holo-stage {
+    align-items: center;
+    padding: 118px 10px 76px;
+  }
+
+  .sao-menu-wrapper {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .sao-orb-column {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px;
+    width: 100%;
+  }
+
+  .sao-orb {
+    width: 52px;
+    height: 52px;
+  }
+
+  .orb-tooltip {
+    display: none;
+  }
+
+  .sao-subpanel {
+    width: 100%;
+    min-height: 260px;
+    max-height: calc(100vh - 285px);
+  }
+
+  .subpanel-pointer {
+    display: none;
+  }
+
+  .subpanel-header {
+    padding: 10px 14px;
+  }
+
+  .subpanel-title {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+  }
+
+  .subpanel-body {
+    padding: 12px 14px;
+  }
+
+  .sfx-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .sfx-pad {
+    padding: 9px 10px;
+  }
+
+  .sfx-pad strong {
+    font-size: 13px;
+  }
+
+  .sfx-pad span {
+    font-size: 10px;
+    word-break: break-all;
+  }
+
+  .radar-circle {
+    width: 170px;
+    height: 170px;
+  }
+
+  /* Dialog Modal Mobile */
+  .sao-dialog {
+    width: calc(100vw - 32px);
+    max-width: 340px;
+  }
+
+  /* Bottom Bar Mobile */
+  .ar-footer {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .gesture-badge {
+    font-size: 10px;
+    padding: 5px 10px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .quick-sfx-bar {
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 5px 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sfx-chip {
+    font-size: 11px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+  }
+
+  .sao-toast {
+    font-size: 11px;
+    padding: 8px 16px;
+    letter-spacing: 1px;
+    max-width: 90vw;
+    text-align: center;
+  }
+}
